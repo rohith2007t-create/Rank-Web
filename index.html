@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CAMPUS RANK | Track Progress. Recognise Excellence.</title>
+<style>
+  :root {
+    --primary: #142D4E;
+    --secondary: #2563EB;
+    --accent: #EAF2FF;
+    --bg: #F8FAFC;
+    --card: #FFFFFF;
+    --text: #1E293B;
+    --muted: #64748B;
+    --success: #16A34A;
+    --warning: #F59E0B;
+    --border: #E2E8F0;
+    --radius: 14px;
+    --shadow: 0 1px 3px rgba(20, 45, 78, 0.08), 0 4px 14px rgba(20, 45, 78, 0.06);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: Inter, Poppins, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  img { max-width: 100%; display: block; }
+  button, input, select, textarea { font: inherit; }
+  button { cursor: pointer; }
+  a { color: var(--secondary); text-decoration: none; }
+
+  /* ---------- Layout helpers ---------- */
+  .page { display: none; min-height: calc(100vh - 140px); padding-bottom: 40px; }
+  .page.active { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .container { width: 100%; max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+  .section { padding: 28px 0; }
+  .section-title { font-size: 1.25rem; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+  .section-sub { color: var(--muted); font-size: 0.92rem; margin-bottom: 16px; }
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    padding: 18px;
+  }
+  .grid { display: grid; gap: 14px; grid-template-columns: 1fr; }
+  .muted { color: var(--muted); }
+  .badge {
+    display: inline-block; padding: 3px 10px; border-radius: 999px;
+    font-size: 0.75rem; font-weight: 600; background: var(--accent); color: var(--secondary);
+  }
+  .badge.success { background: #DCFCE7; color: var(--success); }
+  .badge.warning { background: #FEF3C7; color: #B45309; }
+  .sample-note {
+    display: inline-block; font-size: 0.75rem; color: #92400E; background: #FEF3C7;
+    padding: 4px 10px; border-radius: 8px; margin-bottom: 12px;
+  }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 44px; padding: 10px 18px; border-radius: 10px; border: 1px solid transparent;
+    font-weight: 600; font-size: 0.95rem; transition: 0.2s ease; text-align: center;
+  }
+  .btn-primary { background: var(--secondary); color: #fff; }
+  .btn-primary:hover { background: #1D4ED8; }
+  .btn-outline { background: #fff; color: var(--primary); border-color: var(--border); }
+  .btn-outline:hover { border-color: var(--secondary); color: var(--secondary); }
+  .btn-light { background: #fff; color: var(--primary); }
+  .btn-danger { background: #FEE2E2; color: #B91C1C; }
+  .btn-sm { min-height: 36px; padding: 6px 12px; font-size: 0.85rem; }
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+  /* ---------- Header / Navigation ---------- */
+  header.site-header {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--primary); color: #fff;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+  }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: 0.5px; cursor: pointer; }
+  .brand-mark {
+    width: 34px; height: 34px; border-radius: 10px; background: var(--secondary);
+    display: grid; place-items: center; font-weight: 800;
+  }
+  .brand small { display: block; font-weight: 500; font-size: 0.65rem; opacity: 0.7; letter-spacing: 0; }
+  .nav-links { display: none; gap: 4px; list-style: none; }
+  .nav-links button {
+    background: none; border: none; color: rgba(255,255,255,0.85); padding: 8px 12px;
+    border-radius: 8px; font-size: 0.9rem; font-weight: 500;
+  }
+  .nav-links button:hover, .nav-links button.active { background: rgba(255,255,255,0.12); color: #fff; }
+  .nav-actions { display: flex; gap: 8px; align-items: center; }
+  .menu-toggle {
+    background: rgba(255,255,255,0.12); border: none; color: #fff; width: 44px; height: 44px;
+    border-radius: 10px; font-size: 1.3rem;
+  }
+  .mobile-menu { display: none; border-top: 1px solid rgba(255,255,255,0.12); padding: 8px 16px 16px; }
+  .mobile-menu.open { display: block; }
+  .mobile-menu button {
+    display: block; width: 100%; text-align: left; background: none; border: none; color: #fff;
+    padding: 12px 8px; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 0.98rem;
+  }
+  .mobile-menu button.active { color: #93C5FD; font-weight: 600; }
+
+  @media (min-width: 900px) {
+    .nav-links { display: flex; }
+    .menu-toggle { display: none; }
+  }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    background: linear-gradient(135deg, var(--primary) 0%, #1E3A8A 100%);
+    color: #fff; padding: 48px 0 56px; position: relative; overflow: hidden;
+  }
+  .hero h1 { font-size: 2rem; line-height: 1.2; margin-bottom: 12px; font-weight: 800; }
+  .hero p.lead { opacity: 0.85; max-width: 560px; margin-bottom: 22px; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .hero-card {
+    margin-top: 28px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
+    border-radius: var(--radius); padding: 16px;
+  }
+  .hero-card .tag { font-size: 0.75rem; opacity: 0.75; margin-bottom: 6px; }
+  .hero-card .big { font-size: 1.6rem; font-weight: 800; }
+
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .stat { text-align: left; }
+  .stat .num { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
+  .stat .label { font-size: 0.8rem; color: var(--muted); }
+
+  @media (min-width: 900px) {
+    .hero { padding: 80px 0 90px; }
+    .hero h1 { font-size: 3rem; }
+    .hero-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 32px; align-items: center; }
+    .stats { grid-template-columns: repeat(4, 1fr); }
+    .grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+    .grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+  }
+
+  /* ---------- Tables ---------- */
+  .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 12px; border: 1px solid var(--border); background: #fff; }
+  table { width: 100%; border-collapse: collapse; min-width: 560px; font-size: 0.92rem; }
+  th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  th { background: #F1F5F9; color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.4px; }
+  tbody tr:hover { background: #F8FBFF; }
+  .avatar {
+    width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: var(--secondary);
+    display: inline-grid; place-items: center; font-weight: 700; font-size: 0.85rem; vertical-align: middle; margin-right: 8px;
+  }
+  .rank-chip {
+    display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%;
+    background: var(--accent); color: var(--primary); font-weight: 700; font-size: 0.85rem;
+  }
+  .rank-chip.gold { background: #FEF3C7; color: #B45309; }
+  .rank-chip.silver { background: #E2E8F0; color: #334155; }
+  .rank-chip.bronze { background: #FFEDD5; color: #9A3412; }
+  .trend-up { color: var(--success); font-weight: 600; }
+  .trend-down { color: #DC2626; font-weight: 600; }
+
+  /* ---------- Bar and line charts ---------- */
+  .bar-chart { display: flex; align-items: flex-end; gap: 10px; height: 180px; padding-top: 10px; }
+  .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 0; }
+  .bar {
+    width: 100%; max-width: 48px; border-radius: 8px 8px 4px 4px;
+    background: linear-gradient(180deg, var(--secondary), #60A5FA);
+    transition: height 0.5s ease;
+  }
+  .bar-value { font-size: 0.72rem; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+  .bar-label { font-size: 0.72rem; color: var(--muted); margin-top: 6px; text-align: center; }
+  .line-chart { width: 100%; height: auto; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
+  .legend span::before {
+    content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 3px;
+    margin-right: 6px; background: var(--color, var(--secondary)); vertical-align: middle;
+  }
+  .progress { height: 8px; background: #E2E8F0; border-radius: 999px; overflow: hidden; }
+  .progress > span { display: block; height: 100%; background: var(--secondary); border-radius: 999px; }
+
+  /* ---------- Forms ---------- */
+  .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+  .field label { font-size: 0.85rem; font-weight: 600; color: var(--text); }
+  .input, .select, .textarea {
+    width: 100%; min-height: 44px; padding: 10px 14px; border: 1px solid #CBD5E1; border-radius: 10px;
+    background: #fff; color: var(--text); font-size: 16px; /* 16px prevents zoom on iOS */
+  }
+  .textarea { min-height: 140px; resize: vertical; }
+  .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--secondary); box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
+  .input-wrap { position: relative; }
+  .input-wrap .input { padding-right: 64px; }
+  .toggle-visibility {
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+    background: none; border: none; color: var(--secondary); font-weight: 600; font-size: 0.85rem; padding: 8px;
+  }
+  .error-msg { color: #DC2626; font-size: 0.8rem; min-height: 0; }
+  .alert { padding: 12px 14px; border-radius: 10px; font-size: 0.9rem; margin-bottom: 14px; display: none; }
+  .alert.show { display: block; }
+  .alert.success { background: #DCFCE7; color: #166534; }
+  .alert.error { background: #FEE2E2; color: #991B1B; }
+  .alert.info { background: var(--accent); color: var(--primary); }
+
+  .split { display: grid; gap: 16px; grid-template-columns: 1fr; }
+  @media (min-width: 900px) { .split { grid-template-columns: 1.1fr 0.9fr; } }
+
+  /* ---------- Login ---------- */
+  .login-wrap { max-width: 440px; margin: 28px auto; }
+  .login-card { padding: 26px 22px; }
+  .login-card h2 { color: var(--primary); font-size: 1.4rem; margin-bottom: 4px; }
+
+  /* ---------- Dashboard ---------- */
+  .profile-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .profile-avatar {
+    width: 64px; height: 64px; border-radius: 16px; background: var(--primary); color: #fff;
+    display: grid; place-items: center; font-size: 1.3rem; font-weight: 800;
+  }
+  .kpi { display: flex; flex-direction: column; gap: 4px; }
+  .kpi .value { font-size: 1.6rem; font-weight: 800; color: var(--primary); }
+  .kpi .meta { font-size: 0.8rem; color: var(--muted); }
+  .results-table td.num, .results-table th.num { text-align: right; }
+
+  /* ---------- Feedback ---------- */
+  .feedback-wrap { max-width: 640px; margin: 0 auto; }
+
+  /* ---------- Admin ---------- */
+  .admin-layout { display: grid; gap: 14px; }
+  .admin-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+  .admin-tabs button {
+    flex: 0 0 auto; background: #fff; border: 1px solid var(--border); padding: 8px 14px;
+    border-radius: 999px; font-weight: 600; font-size: 0.85rem; color: var(--muted);
+  }
+  .admin-tabs button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .admin-panel { display: none; }
+  .admin-panel.active { display: block; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+  .toolbar .input, .toolbar .select { width: auto; min-width: 160px; flex: 1 1 160px; }
+  .dropzone {
+    border: 2px dashed #93C5FD; border-radius: var(--radius); padding: 28px 16px; text-align: center;
+    background: var(--accent); color: var(--primary);
+  }
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: none;
+    align-items: center; justify-content: center; padding: 16px; z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal { background: #fff; border-radius: var(--radius); padding: 20px; width: 100%; max-width: 460px; max-height: 90vh; overflow-y: auto; }
+  .modal h3 { color: var(--primary); margin-bottom: 14px; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; flex-wrap: wrap; }
+
+  /* ---------- Leaderboard ---------- */
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .filters .input, .filters .select { width: auto; flex: 1 1 150px; min-height: 42px; }
+  .chip-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+  .chip {
+    flex: 0 0 auto; border: 1px solid var(--border); background: #fff; color: var(--muted);
+    padding: 7px 14px; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
+  }
+  .chip.active { background: var(--secondary); color: #fff; border-color: var(--secondary); }
+  .podium { display: grid; gap: 10px; grid-template-columns: repeat(3, 1fr); align-items: end; margin-bottom: 18px; }
+  .podium-item { text-align: center; background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 8px; box-shadow: var(--shadow); }
+  .podium-item.first { transform: translateY(-10px); border-color: #FCD34D; }
+
+  /* ---------- Footer ---------- */
+  footer.site-footer { background: var(--primary); color: rgba(255,255,255,0.8); padding: 32px 0 24px; margin-top: 20px; }
+  footer.site-footer h4 { color: #fff; margin-bottom: 8px; font-size: 0.95rem; }
+  footer.site-footer button { background: none; border: none; color: rgba(255,255,255,0.8); padding: 3px 0; display: block; text-align: left; font-size: 0.9rem; }
+  footer.site-footer button:hover { color: #fff; }
+  .footer-grid { display: grid; gap: 22px; grid-template-columns: 1fr; }
+  .footer-bottom { border-top: 1px solid rgba(255,255,255,0.12); margin-top: 22px; padding-top: 14px; font-size: 0.8rem; opacity: 0.7; }
+  @media (min-width: 700px) { .footer-grid { grid-template-columns: 2fr 1fr 1fr; } }
+
+  .page-head { padding: 26px 0 6px; }
+  .page-head h1 { font-size: 1.5rem; color: var(--primary); font-weight: 800; }
+  .page-head p { color: var(--muted); font-size: 0.95rem; }
+
+  .empty-state { text-align: center; padding: 26px; color: var(--muted); }
+
+  /* Touch-friendly targets */
+  @media (pointer: coarse) {
+    .nav-links button, .chip, .admin-tabs button { min-height: 40px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== HEADER / NAVIGATION ===================== -->
+<header class="site-header">
+  <div class="container nav-inner">
+    <div class="brand" data-go="home" role="button" tabindex="0" aria-label="CAMPUS RANK home">
+      <div class="brand-mark">CR</div>
+      <div>CAMPUS RANK<small>Track Progress. Recognise Excellence.</small></div>
+    </div>
+    <ul class="nav-links" id="desktopNav">
+      <li><button data-go="home">Home</button></li>
+      <li><button data-go="leaderboard">Leaderboard</button></li>
+      <li><button data-go="comparison">Sections</button></li>
+      <li><button data-go="analytics">Analytics</button></li>
+      <li><button data-go="feedback">Feedback</button></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="btn btn-light btn-sm" data-go="login" id="loginNavBtn">Student Login</button>
+      <button class="menu-toggle" id="menuToggle" aria-label="Open menu" aria-expanded="false">&#9776;</button>
+    </div>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <button data-go="home">Home</button>
+    <button data-go="login">Student Login</button>
+    <button data-go="dashboard">Student Dashboard</button>
+    <button data-go="leaderboard">Department Leaderboard</button>
+    <button data-go="comparison">Section Comparison</button>
+    <button data-go="analytics">Department Analytics</button>
+    <button data-go="admin">Admin Dashboard</button>
+    <button data-go="feedback">Feedback</button>
+  </div>
+</header>
+
+<main>
+
+<!-- ===================== 1. HOMEPAGE ===================== -->
+<section class="page active" id="page-home">
+  <div class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="badge" style="background: rgba(255,255,255,0.14); color:#fff;">BCA Academic Portal</span>
+        <h1 style="margin-top:14px;">Your Academic Journey. Your Achievement.</h1>
+        <p class="lead">Track your academic progress, understand your CGPA trends and see where you stand across the department.</p>
+        <div class="hero-actions">
+          <button class="btn btn-light" data-go="login">Student Login</button>
+          <button class="btn btn-outline" style="background:transparent;color:#fff;border-color:rgba(255,255,255,0.35);" data-go="leaderboard">Explore Leaderboard</button>
+        </div>
+        <div class="hero-card" style="max-width:420px;">
+          <div class="tag">Sample Ranking Preview</div>
+          <div class="big">CGPA 9.42 &middot; Rank #1</div>
+          <div class="muted" style="color:rgba(255,255,255,0.7);font-size:0.85rem;margin-top:4px;">Illustrative data only</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container section">
+    <span class="sample-note">Platform statistics use sample figures</span>
+    <div class="stats">
+      <div class="card stat"><div class="num">240+</div><div class="label">Students tracked</div></div>
+      <div class="card stat"><div class="num">3</div><div class="label">Academic years</div></div>
+      <div class="card stat"><div class="num">6</div><div class="label">Semesters per student</div></div>
+      <div class="card stat"><div class="num">8.1</div><div class="label">Average CGPA</div></div>
+    </div>
+  </div>
+
+  <div class="container section">
+    <div class="section-title">Featured Leaderboard</div>
+    <div class="section-sub">Top 5 BCA students across all academic years.</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Rank</th><th>Student</th><th>Year</th><th>CGPA</th></tr></thead>
+        <tbody id="homeTop5"></tbody>
+      </table>
+    </div>
+    <div style="margin-top:12px;"><button class="btn btn-outline btn-sm" data-go="leaderboard">View full leaderboard</button></div>
+  </div>
+
+  <div class="container section">
+    <div class="section-title">Academic Excellence</div>
+    <div class="section-sub">Recognising consistent performance every semester.</div>
+    <div class="grid cols-3">
+      <div class="card"><span class="badge success">Consistency</span><h3 style="margin:10px 0 6px;color:var(--primary);">Steady semester growth</h3><p class="muted">Track how your CGPA moves across every semester and spot improvement early.</p></div>
+      <div class="card"><span class="badge">Recognition</span><h3 style="margin:10px 0 6px;color:var(--primary);">Department toppers</h3><p class="muted">See the top performers in each section and year, based on approved results.</p></div>
+      <div class="card"><span class="badge warning">Clarity</span><h3 style="margin:10px 0 6px;color:var(--primary);">Clear arrear tracking</h3><p class="muted">Know which subjects need attention, with a simple view of arrear status.</p></div>
+    </div>
+  </div>
+
+  <div class="container section">
+    <div class="section-title">How It Works</div>
+    <div class="section-sub">Three simple steps to see your progress.</div>
+    <div class="grid cols-3">
+      <div class="card"><div class="rank-chip">1</div><h3 style="margin:10px 0 4px;color:var(--primary);">Log in</h3><p class="muted">Use your register number and date of birth.</p></div>
+      <div class="card"><div class="rank-chip">2</div><h3 style="margin:10px 0 4px;color:var(--primary);">Review results</h3><p class="muted">View semester results, subject analysis and CGPA trends.</p></div>
+      <div class="card"><div class="rank-chip">3</div><h3 style="margin:10px 0 4px;color:var(--primary);">Compare and grow</h3><p class="muted">Check your department ranking and section comparison.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 2. STUDENT LOGIN ===================== -->
+<section class="page" id="page-login">
+  <div class="container login-wrap">
+    <div class="card login-card">
+      <h2>Student Login</h2>
+      <p class="muted" style="margin-bottom:18px;">Enter your register number and date of birth.</p>
+      <span class="sample-note">Demo only: use register number <strong>DEMO001</strong> and DOB <strong>2004-01-01</strong>. This frontend login is not secure authentication.</span>
+      <div class="alert" id="loginAlert"></div>
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label for="regNo">Register Number</label>
+          <input class="input" id="regNo" type="text" autocomplete="username" placeholder="e.g. DEMO001" />
+          <div class="error-msg" id="regNoError"></div>
+        </div>
+        <div class="field">
+          <label for="dob">Date of Birth</label>
+          <input class="input" id="dob" type="date" autocomplete="bday" />
+          <div class="error-msg" id="dobError"></div>
+        </div>
+        <div class="field">
+          <label for="password">Password (Date of Birth)</label>
+          <div class="input-wrap">
+            <input class="input" id="password" type="password" autocomplete="current-password" placeholder="Enter your DOB" />
+            <button type="button" class="toggle-visibility" id="toggleVisibility" aria-label="Show or hide date of birth">Show</button>
+          </div>
+          <div class="error-msg" id="passwordError"></div>
+        </div>
+        <button class="btn btn-primary" style="width:100%;" type="submit" id="loginBtn">Login</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 3. STUDENT DASHBOARD ===================== -->
+<section class="page" id="page-dashboard">
+  <div class="container page-head">
+    <h1>Student Dashboard</h1>
+    <p>Your academic overview. <span class="badge" style="margin-left:6px;">Sample data</span></p>
+  </div>
+  <div class="container">
+    <div class="card" style="margin-bottom:14px;">
+      <div class="profile-head">
+        <div class="profile-avatar">SS</div>
+        <div style="flex:1;min-width:200px;">
+          <div style="font-weight:700;font-size:1.15rem;color:var(--primary);">Sample Student</div>
+          <div class="muted" style="font-size:0.9rem;">Register No: DEMO001 &middot; BCA &middot; Section A &middot; III Year</div>
+        </div>
+        <span class="badge success">Ranking: Approved</span>
+      </div>
+    </div>
+
+    <div class="grid cols-4" style="margin-bottom:14px;">
+      <div class="card kpi"><span class="meta">CGPA</span><span class="value">9.42</span><span class="meta trend-up">&uarr; 0.18 from last sem</span></div>
+      <div class="card kpi"><span class="meta">Department Rank</span><span class="value">#1</span><span class="meta">of 60 students</span></div>
+      <div class="card kpi"><span class="meta">Current Semester</span><span class="value">Sem 6</span><span class="meta">Final year</span></div>
+      <div class="card kpi"><span class="meta">Arrears</span><span class="value">0</span><span class="meta">No pending arrears</span></div>
+    </div>
+
+    <div class="split" style="margin-bottom:14px;">
+      <div class="card">
+        <div class="section-title" style="font-size:1.05rem;">Semester-wise Performance</div>
+        <div class="section-sub">CGPA across semesters (sample).</div>
+        <svg class="line-chart" id="semLineChart" viewBox="0 0 520 220" role="img" aria-label="Semester CGPA line chart"></svg>
+      </div>
+      <div class="card">
+        <div class="section-title" style="font-size:1.05rem;">Ranking Status</div>
+        <div class="section-sub">Your position in the department.</div>
+        <div style="margin:10px 0;">
+          <div class="muted" style="font-size:0.85rem;margin-bottom:6px;">Department percentile</div>
+          <div class="progress"><span style="width:98%;"></span></div>
+          <div style="margin-top:6px;font-weight:600;color:var(--primary);">Top 2%</div>
+        </div>
+        <div class="card" style="background:var(--accent);border:none;box-shadow:none;margin-top:12px;">
+          <div style="font-weight:700;color:var(--primary);">Current Semester: Sem 6</div>
+          <div class="muted" style="font-size:0.9rem;">Results are updated after faculty approval.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px;">
+      <div class="section-title" style="font-size:1.05rem;">Subject-wise Analysis (Sem 6)</div>
+      <div class="section-sub">Marks per subject, out of 100 (sample).</div>
+      <div id="subjectBars"></div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px;">
+      <div class="section-title" style="font-size:1.05rem;">Semester Results</div>
+      <div class="section-sub">Sample results by semester.</div>
+      <div class="table-wrap">
+        <table class="results-table">
+          <thead><tr><th>Semester</th><th class="num">Subjects</th><th class="num">SGPA</th><th class="num">Credits</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>Semester 1</td><td class="num">7</td><td class="num">8.90</td><td class="num">24</td><td><span class="badge success">Passed</span></td></tr>
+            <tr><td>Semester 2</td><td class="num">7</td><td class="num">9.05</td><td class="num">24</td><td><span class="badge success">Passed</span></td></tr>
+            <tr><td>Semester 3</td><td class="num">7</td><td class="num">9.20</td><td class="num">24</td><td><span class="badge success">Passed</span></td></tr>
+            <tr><td>Semester 4</td><td class="num">7</td><td class="num">9.55</td><td class="num">24</td><td><span class="badge success">Passed</span></td></tr>
+            <tr><td>Semester 5</td><td class="num">7</td><td class="num">9.70</td><td class="num">24</td><td><span class="badge success">Passed</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title" style="font-size:1.05rem;">Arrear Details</div>
+      <div class="section-sub">Pending arrears, if any (sample).</div>
+      <div class="empty-state" style="padding:14px;">No arrears recorded for this student.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 4. DEPARTMENT LEADERBOARD ===================== -->
+<section class="page" id="page-leaderboard">
+  <div class="container page-head">
+    <h1>Department Leaderboard</h1>
+    <p>Top 10 students ranked by CGPA. <span class="badge" style="margin-left:6px;">Sample data</span></p>
+  </div>
+  <div class="container">
+    <div class="podium" id="podium"></div>
+    <div class="card" style="margin-bottom:14px;">
+      <div class="filters">
+        <input class="input" id="lbSearch" type="search" placeholder="Search student name or register no." aria-label="Search students" />
+        <select class="select" id="lbYear" aria-label="Filter by academic year">
+          <option value="all">All years</option>
+          <option value="I">I Year</option>
+          <option value="II">II Year</option>
+          <option value="III">III Year</option>
+        </select>
+        <select class="select" id="lbSection" aria-label="Filter by section">
+          <option value="all">All sections</option>
+          <option value="A">Section A</option>
+          <option value="B">Section B</option>
+        </select>
+      </div>
+      <div class="chip-row" id="lbChips">
+        <button class="chip active" data-sort="cgpa">Top CGPA</button>
+        <button class="chip" data-sort="name">Name A-Z</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Rank</th><th>Student</th><th>Academic Year</th><th>Section</th><th class="num">CGPA</th><th>Indicator</th></tr></thead>
+        <tbody id="lbBody"></tbody>
+      </table>
+    </div>
+    <div class="empty-state" id="lbEmpty" style="display:none;">No students match your search.</div>
+  </div>
+</section>
+
+<!-- ===================== 5. SECTION COMPARISON ===================== -->
+<section class="page" id="page-comparison">
+  <div class="container page-head">
+    <h1>Section Comparison</h1>
+    <p>Compare Section A and Section B. <span class="badge" style="margin-left:6px;">Sample data</span></p>
+  </div>
+  <div class="container">
+    <div class="chip-row" style="margin-bottom:14px;" id="yearChips">
+      <button class="chip active" data-year="all">All years</button>
+      <button class="chip" data-year="I">I Year</button>
+      <button class="chip" data-year="II">II Year</button>
+      <button class="chip" data-year="III">III Year</button>
+    </div>
+    <div class="grid cols-2" style="margin-bottom:14px;" id="sectionStats"></div>
+    <div class="split">
+      <div class="card">
+        <div class="section-title" style="font-size:1.05rem;">Average CGPA by Section</div>
+        <div class="section-sub">Compared for the selected year.</div>
+        <div class="bar-chart" id="sectionBars"></div>
+        <div class="legend"><span style="--color:#2563EB">Section A</span><span style="--color:#60A5FA">Section B</span></div>
+      </div>
+      <div class="card">
+        <div class="section-title" style="font-size:1.05rem;">Topper Details</div>
+        <div class="section-sub">Highest CGPA in each section.</div>
+        <div id="topperDetails"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 6. DEPARTMENT ANALYTICS ===================== -->
+<section class="page" id="page-analytics">
+  <div class="container page-head">
+    <h1>Department Analytics</h1>
+    <p>Overall performance and improvement trends. <span class="badge" style="margin-left:6px;">Sample data</span></p>
+  </div>
+  <div class="container">
+    <div class="grid cols-4" style="margin-bottom:14px;">
+      <div class="card kpi"><span class="meta">Department Average CGPA</span><span class="value">8.10</span><span class="meta trend-up">&uarr; 0.14 vs last year</span></div>
+      <div class="card kpi"><span class="meta">Students Above 9.0</span><span class="value">46</span><span class="meta">Across all years</span></div>
+      <div class="card kpi"><span class="meta">Pass Rate</span><span class="value">94%</span><span class="meta">Latest semester</span></div>
+      <div class="card kpi"><span class="meta">Arrear Cases</span><span class="value">21</span><span class="meta trend-down">&darr; 5 from last sem</span></div>
+    </div>
+    <div class="split" style="margin-bottom:14px;">
+      <div class="card">
+        <div class="section-title" style="font-size:1.05rem;">Year-wise Average CGPA</div>
+        <div class="section-sub">Sample averages for each academic year.</div>
+        <div class="bar-chart" id="yearBars"></div>
+      </div>
+      <div class="card">
+        <div class="section-title" style="font-size:1.05rem;">Academic Improvement Trend</div>
+        <div class="section-sub">Department average CGPA by semester.</div>
+        <svg class="line-chart" id="trendChart" viewBox="0 0 520 220" role="img" aria-label="Department CGPA trend line chart"></svg>
+      </div>
+    </div>
+    <div class="split">
+      <div class="card">
+        <div class="section-title" style="font-size:1.05rem;">Semester-wise Performance</div>
+        <div class="section-sub">Pass percentage per semester (sample).</div>
+        <div id="semPerf"></div>
+      </div>
+      <div class="card">
+        <div class="section-title" style="font-size:1.05rem;">Section Comparison Chart</div>
+        <div class="section-sub">Average CGPA by section (sample).</div>
+        <div class="bar-chart" id="analyticsSectionBars"></div>
+        <div class="legend"><span style="--color:#2563EB">Section A</span><span style="--color:#60A5FA">Section B</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 7. ADMIN DASHBOARD ===================== -->
+<section class="page" id="page-admin">
+  <div class="container page-head">
+    <h1>Admin Dashboard</h1>
+    <p>Manage students, records, semesters, rankings and feedback. <span class="badge warning" style="margin-left:6px;">Interface preview</span></p>
+  </div>
+  <div class="container admin-layout">
+    <div class="admin-tabs" id="adminTabs">
+      <button class="active" data-tab="overview">Overview</button>
+      <button data-tab="students">Student Management</button>
+      <button data-tab="upload">Excel/CSV Upload</button>
+      <button data-tab="records">Academic Records</button>
+      <button data-tab="semesters">Semester Management</button>
+      <button data-tab="rankings">Ranking Management</button>
+      <button data-tab="feedback">Feedback</button>
+      <button data-tab="settings">Settings</button>
+    </div>
+
+    <!-- Overview -->
+    <div class="admin-panel active" id="tab-overview">
+      <div class="grid cols-4" style="margin-bottom:14px;">
+        <div class="card kpi"><span class="meta">Total Students</span><span class="value" id="adminTotal">0</span><span class="meta">Sample records</span></div>
+        <div class="card kpi"><span class="meta">Pending Results</span><span class="value">12</span><span class="meta">Awaiting approval</span></div>
+        <div class="card kpi"><span class="meta">Open Feedback</span><span class="value">4</span><span class="meta">Needs review</span></div>
+        <div class="card kpi"><span class="meta">Rankings Published</span><span class="value">Yes</span><span class="meta">Sem 5</span></div>
+      </div>
+      <div class="card">
+        <div class="section-title" style="font-size:1.05rem;">Recent Activity</div>
+        <div class="section-sub">Sample activity log.</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Time</th><th>Action</th><th>By</th></tr></thead>
+            <tbody>
+              <tr><td>Today, 09:12</td><td>Sem 5 results uploaded</td><td>Admin</td></tr>
+              <tr><td>Today, 08:40</td><td>Ranking recalculated</td><td>System</td></tr>
+              <tr><td>Yesterday, 16:05</td><td>Feedback received: Suggestions</td><td>Student</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Student Management -->
+    <div class="admin-panel" id="tab-students">
+      <div class="card">
+        <div class="toolbar">
+          <input class="input" id="adminSearch" type="search" placeholder="Search students" aria-label="Search students in admin" />
+          <button class="btn btn-primary btn-sm" id="addStudentBtn">+ Add Student</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Name</th><th>Register No.</th><th>Year</th><th>Section</th><th class="num">CGPA</th><th>Actions</th></tr></thead>
+            <tbody id="adminStudentBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Upload -->
+    <div class="admin-panel" id="tab-upload">
+      <div class="card">
+        <div class="section-title" style="font-size:1.05rem;">Excel / CSV Upload</div>
+        <div class="section-sub">Upload a .csv file with columns: name, register_no, year, section, cgpa. Preview only; nothing is saved.</div>
+        <label class="dropzone" for="csvFile" style="display:block;cursor:pointer;">
+          <strong>Choose a CSV file</strong><br><span class="muted" style="font-size:0.85rem;">Excel files: save as CSV first</span>
+          <input type="file" id="csvFile" accept=".csv,text/csv" style="display:none;" />
+        </label>
+        <div class="alert" id="uploadAlert" style="margin-top:14px;"></div>
+        <div class="table-wrap" id="uploadPreview" style="margin-top:14px;display:none;">
+          <table><thead id="uploadHead"></thead><tbody id="uploadBody"></tbody></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Records -->
+    <div class="admin-panel" id="tab-records">
+      <div class="card">
+        <div class="section-title" style="font-size:1.05rem;">Academic Records</div>
+        <div class="section-sub">Sample subject records by semester.</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Student</th><th>Semester</th><th>Subject</th><th class="num">Marks</th><th>Result</th></tr></thead>
+            <tbody>
+              <tr><td>Sample Student 1</td><td>Sem 5</td><td>Data Structures</td><td class="num">88</td><td><span class="badge success">Pass</span></td></tr>
+              <tr><td>Sample Student 2</td><td>Sem 5</td><td>Database Systems</td><td class="num">41</td><td><span class="badge warning">Arrear</span></td></tr>
+              <tr><td>Sample Student 3</td><td>Sem 5</td><td>Web Technology</td><td class="num">92</td><td><span class="badge success">Pass</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Semesters -->
+    <div class="admin-panel" id="tab-semesters">
+      <div class="card">
+        <div class="section-title" style="font-size:1.05rem;">Semester Management</div>
+        <div class="section-sub">Open or close result entry per semester (sample).</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Semester</th><th>Academic Year</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr><td>Semester 5</td><td>2026-27</td><td><span class="badge success">Published</span></td><td><button class="btn btn-outline btn-sm">Edit</button></td></tr>
+              <tr><td>Semester 6</td><td>2026-27</td><td><span class="badge warning">In progress</span></td><td><button class="btn btn-outline btn-sm">Edit</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Rankings -->
+    <div class="admin-panel" id="tab-rankings">
+      <div class="card">
+        <div class="section-title" style="font-size:1.05rem;">Ranking Management</div>
+        <div class="section-sub">Recalculate and publish rankings (sample).</div>
+        <div class="toolbar">
+          <button class="btn btn-primary btn-sm">Recalculate Rankings</button>
+          <button class="btn btn-outline btn-sm">Publish Rankings</button>
+        </div>
+        <div class="muted" style="font-size:0.9rem;">Last calculated: Today, 08:40 (sample)</div>
+      </div>
+    </div>
+
+    <!-- Feedback -->
+    <div class="admin-panel" id="tab-feedback">
+      <div class="card">
+        <div class="section-title" style="font-size:1.05rem;">Feedback Management</div>
+        <div class="section-sub">Feedback is stored in Google Sheets (Responses tab). Sample entries below.</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Category</th><th>Subject</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>Suggestions</td><td>Add more semester filters</td><td><span class="badge warning">Open</span></td></tr>
+              <tr><td>Technical Issue</td><td>Chart not loading on phone</td><td><span class="badge">Reviewing</span></td></tr>
+              <tr><td>Website Experience</td><td>Navigation is easy to use</td><td><span class="badge success">Closed</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings -->
+    <div class="admin-panel" id="tab-settings">
+      <div class="card">
+        <div class="section-title" style="font-size:1.05rem;">Settings</div>
+        <div class="section-sub">Portal preferences (sample).</div>
+        <div class="field"><label for="setPortalName">Portal name</label><input class="input" id="setPortalName" value="CAMPUS RANK" /></div>
+        <div class="field"><label for="setDept">Department</label><input class="input" id="setDept" value="BCA" /></div>
+        <div class="field"><label for="setSemester">Current semester</label>
+          <select class="select" id="setSemester"><option>Semester 5</option><option selected>Semester 6</option></select></div>
+        <button class="btn btn-primary btn-sm">Save Settings</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Add/Edit student modal -->
+<div class="modal-backdrop" id="studentModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <h3 id="modalTitle">Add Student</h3>
+    <form id="studentForm" novalidate>
+      <input type="hidden" id="stId" />
+      <div class="field"><label for="stName">Name</label><input class="input" id="stName" /><div class="error-msg" id="stNameErr"></div></div>
+      <div class="field"><label for="stReg">Register Number</label><input class="input" id="stReg" /><div class="error-msg" id="stRegErr"></div></div>
+      <div class="field"><label for="stYear">Academic Year</label>
+        <select class="select" id="stYear"><option>I</option><option>II</option><option>III</option></select></div>
+      <div class="field"><label for="stSection">Section</label>
+        <select class="select" id="stSection"><option>A</option><option>B</option></select></div>
+      <div class="field"><label for="stCgpa">CGPA</label><input class="input" id="stCgpa" type="number" step="0.01" min="0" max="10" /><div class="error-msg" id="stCgpaErr"></div></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline btn-sm" id="modalCancel">Cancel</button>
+        <button type="submit" class="btn btn-primary btn-sm">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===================== 8. FEEDBACK PAGE ===================== -->
+<section class="page" id="page-feedback">
+  <div class="container page-head">
+    <h1>Feedback</h1>
+    <p>Share your experience or suggestions to help us improve CAMPUS RANK.</p>
+  </div>
+  <div class="container feedback-wrap">
+    <div class="card">
+      <div class="alert" id="fbAlert"></div>
+      <form id="feedbackForm" novalidate>
+        <div class="field">
+          <label for="fbCategory">Feedback Category</label>
+          <select class="select" id="fbCategory">
+            <option value="">Select a category</option>
+            <option>Website Experience</option>
+            <option>Academic Dashboard</option>
+            <option>Technical Issue</option>
+            <option>Suggestions</option>
+            <option>General Feedback</option>
+          </select>
+          <div class="error-msg" id="fbCategoryErr"></div>
+        </div>
+        <div class="field">
+          <label for="fbSubject">Subject</label>
+          <input class="input" id="fbSubject" type="text" maxlength="120" placeholder="Brief summary" />
+          <div class="error-msg" id="fbSubjectErr"></div>
+        </div>
+        <div class="field">
+          <label for="fbMessage">Message</label>
+          <textarea class="textarea" id="fbMessage" maxlength="1000" placeholder="Tell us more..."></textarea>
+          <div class="error-msg" id="fbMessageErr"></div>
+        </div>
+        <button class="btn btn-primary" style="width:100%;" type="submit" id="fbSubmit">Submit Feedback</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ===================== FOOTER ===================== -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <h4>CAMPUS RANK</h4>
+        <p>Track Progress. Recognise Excellence.</p>
+        <p style="font-size:0.85rem;opacity:0.7;margin-top:6px;">An academic management and analytics platform for BCA students.</p>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <button data-go="leaderboard">Department Leaderboard</button>
+        <button data-go="comparison">Section Comparison</button>
+        <button data-go="analytics">Department Analytics</button>
+      </div>
+      <div>
+        <h4>Support</h4>
+        <button data-go="login">Student Login</button>
+        <button data-go="feedback">Feedback</button>
+        <button data-go="admin">Admin Dashboard</button>
+      </div>
+    </div>
+    <div class="footer-bottom">&copy; 2026 CAMPUS RANK. Sample academic data is for demonstration only.</div>
+  </div>
+</footer>
+
+<script>
+/* ==========================================================
+   CAMPUS RANK - Frontend
+   NOTE: Sample data below is illustrative, not real student records.
+   Frontend-only login is NOT secure authentication. Plan to move
+   auth and data to Supabase (or similar) before production use.
+   ========================================================== */
+
+// ---------- Sample data (clearly fictitious) ----------
+const STUDENTS = [
+  { id: 1,  name: "Sample Student 1",  reg: "DEMO001", year: "III", section: "A", cgpa: 9.42 },
+  { id: 2,  name: "Sample Student 2",  reg: "SMP002",  year: "III", section: "B", cgpa: 9.31 },
+  { id: 3,  name: "Sample Student 3",  reg: "SMP003",  year: "II",  section: "A", cgpa: 9.18 },
+  { id: 4,  name: "Sample Student 4",  reg: "SMP004",  year: "I",   section: "B", cgpa: 9.07 },
+  { id: 5,  name: "Sample Student 5",  reg: "SMP005",  year: "II",  section: "B", cgpa: 8.95 },
+  { id: 6,  name: "Sample Student 6",  reg: "SMP006",  year: "III", section: "A", cgpa: 8.82 },
+  { id: 7,  name: "Sample Student 7",  reg: "SMP007",  year: "I",   section: "A", cgpa: 8.74 },
+  { id: 8,  name: "Sample Student 8",  reg: "SMP008",  year: "II",  section: "A", cgpa: 8.60 },
+  { id: 9,  name: "Sample Student 9",  reg: "SMP009",  year: "III", section: "B", cgpa: 8.51 },
+  { id: 10, name: "Sample Student 10", reg: "SMP010",  year: "I",   section: "B", cgpa: 8.43 },
+  { id: 11, name: "Sample Student 11", reg: "SMP011",  year: "II",  section: "B", cgpa: 8.20 },
+  { id: 12, name: "Sample Student 12", reg: "SMP012",  year: "I",   section: "A", cgpa: 7.95 }
+];
+const DEMO_LOGIN = { reg: "DEMO001", dob: "2004-01-01" };
+
+// ---------- Utilities ----------
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+const initials = name => name.split(" ").map(p => p[0]).slice(0, 2).join("").toUpperCase();
+const escapeHtml = str => String(str).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const avgCgpa = list => list.length ? (list.reduce((s, x) => s + x.cgpa, 0) / list.length) : 0;
+const rankBadgeClass = r => r === 1 ? "gold" : r === 2 ? "silver" : r === 3 ? "bronze" : "";
+
+// ---------- Navigation ----------
+const PAGES = ["home", "login", "dashboard", "leaderboard", "comparison", "analytics", "admin", "feedback"];
+
+function showPage(name) {
+  if (!PAGES.includes(name)) name = "home";
+  $$(".page").forEach(p => p.classList.toggle("active", p.id === "page-" + name));
+  $$("#desktopNav button").forEach(b => b.classList.toggle("active", b.dataset.go === name));
+  $("#mobileMenu").classList.remove("open");
+  $("#menuToggle").setAttribute("aria-expanded", "false");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  if (name === "dashboard") renderDashboard();
+  if (name === "leaderboard") renderLeaderboard();
+  if (name === "comparison") renderComparison("all");
+  if (name === "analytics") renderAnalytics();
+  if (name === "admin") renderAdmin();
+}
+
+document.addEventListener("click", e => {
+  const target = e.target.closest("[data-go]");
+  if (target) { e.preventDefault(); showPage(target.dataset.go); }
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.matches(".brand[data-go]")) showPage("home");
+});
+$("#menuToggle").addEventListener("click", () => {
+  const open = $("#mobileMenu").classList.toggle("open");
+  $("#menuToggle").setAttribute("aria-expanded", String(open));
+});
+
+// ---------- Charts (pure SVG / CSS, no external libraries) ----------
+function renderBarChart(container, items, max) {
+  container.innerHTML = items.map(it => {
+    const pct = Math.max(4, (it.value / max) * 100);
+    return `<div class="bar-col">
+      <div class="bar-value">${it.display ?? it.value}</div>
+      <div class="bar" style="height:${pct}%;${it.color ? "background:" + it.color : ""}" title="${escapeHtml(it.label)}: ${it.value}"></div>
+      <div class="bar-label">${escapeHtml(it.label)}</div>
+    </div>`;
+  }).join("");
+}
+
+function renderLineChart(svg, values, labels, yMin, yMax) {
+  const W = 520, H = 220, padL = 40, padR = 20, padT = 20, padB = 34;
+  const xStep = (W - padL - padR) / (values.length - 1);
+  const yFor = v => padT + (1 - (v - yMin) / (yMax - yMin)) * (H - padT - padB);
+  const pts = values.map((v, i) => [padL + i * xStep, yFor(v)]);
+  const line = pts.map(p => p.join(",")).join(" ");
+  const grid = [0, 0.25, 0.5, 0.75, 1].map(f => {
+    const val = (yMin + f * (yMax - yMin)).toFixed(1);
+    const y = yFor(Number(val));
+    return `<line x1="${padL}" x2="${W - padR}" y1="${y}" y2="${y}" stroke="#E2E8F0"/>
+            <text x="${padL - 8}" y="${y + 4}" font-size="11" fill="#64748B" text-anchor="end">${val}</text>`;
+  }).join("");
+  const xLabels = labels.map((l, i) => `<text x="${padL + i * xStep}" y="${H - 10}" font-size="11" fill="#64748B" text-anchor="middle">${escapeHtml(l)}</text>`).join("");
+  const dots = pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="#fff" stroke="#2563EB" stroke-width="2.5"/>`).join("");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.innerHTML = `${grid}
+    <polyline points="${line}" fill="none" stroke="#2563EB" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    ${dots}${xLabels}`;
+}
+
+// ---------- Homepage ----------
+function renderHome() {
+  const top5 = [...STUDENTS].sort((a, b) => b.cgpa - a.cgpa).slice(0, 5);
+  $("#homeTop5").innerHTML = top5.map((s, i) => `
+    <tr>
+      <td><span class="rank-chip ${rankBadgeClass(i + 1)}">${i + 1}</span></td>
+      <td><span class="avatar">${initials(s.name)}</span>${escapeHtml(s.name)}</td>
+      <td>${s.year} Year</td>
+      <td><strong>${s.cgpa.toFixed(2)}</strong></td>
+    </tr>`).join("");
+}
+
+// ---------- Login ----------
+function setFieldError(id, msg) { $("#" + id).textContent = msg; }
+function clearErrors() { ["regNoError", "dobError", "passwordError"].forEach(id => setFieldError(id, "")); }
+
+$("#toggleVisibility").addEventListener("click", () => {
+  const pw = $("#password");
+  const show = pw.type === "password";
+  pw.type = show ? "text" : "password";
+  $("#toggleVisibility").textContent = show ? "Hide" : "Show";
+  $("#toggleVisibility").setAttribute("aria-label", show ? "Hide date of birth" : "Show date of birth");
+});
+
+$("#loginForm").addEventListener("submit", e => {
+  e.preventDefault();
+  clearErrors();
+  const reg = $("#regNo").value.trim().toUpperCase();
+  const dob = $("#dob").value;
+  const pw = $("#password").value;
+  const alert = $("#loginAlert");
+  let ok = true;
+
+  if (!reg) { setFieldError("regNoError", "Please enter your register number."); ok = false; }
+  if (!dob) { setFieldError("dobError", "Please select your date of birth."); ok = false; }
+  if (!pw) { setFieldError("passwordError", "Please enter your date of birth."); ok = false; }
+  else if (dob && pw !== dob) { setFieldError("passwordError", "Date of birth must match the value above."); ok = false; }
+  if (!ok) return;
+
+  if (reg === DEMO_LOGIN.reg && dob === DEMO_LOGIN.dob) {
+    alert.className = "alert success show";
+    alert.textContent = "Login successful (demo). Opening your dashboard...";
+    setTimeout(() => { alert.className = "alert"; showPage("dashboard"); }, 600);
+  } else {
+    alert.className = "alert error show";
+    alert.textContent = "No matching record found. Check your register number and date of birth.";
+  }
+});
+
+// ---------- Dashboard ----------
+const SUBJECTS = [
+  { name: "Data Mining", marks: 86 },
+  { name: "Cloud Computing", marks: 91 },
+  { name: "Machine Learning", marks: 78 },
+  { name: "Mobile Application Dev", marks: 88 },
+  { name: "Cyber Security", marks: 84 }
+];
+function renderDashboard() {
+  renderLineChart($("#semLineChart"), [8.90, 9.05, 9.20, 9.55, 9.70], ["Sem 1", "Sem 2", "Sem 3", "Sem 4", "Sem 5"], 8, 10);
+  $("#subjectBars").innerHTML = SUBJECTS.map(s => `
+    <div style="margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;font-size:0.9rem;margin-bottom:4px;">
+        <span>${escapeHtml(s.name)}</span><strong>${s.marks}/100</strong>
+      </div>
+      <div class="progress"><span style="width:${s.marks}%;"></span></div>
+    </div>`).join("");
+}
+
+// ---------- Leaderboard ----------
+let lbSort = "cgpa";
+function renderLeaderboard() {
+  const sorted = [...STUDENTS].sort((a, b) => b.cgpa - a.cgpa).slice(0, 10);
+  $("#podium").innerHTML = sorted.slice(0, 3).map((s, i) => {
+    const rank = i + 1;
+    const cls = rank === 1 ? "first" : "";
+    return `<div class="podium-item ${cls}">
+      <span class="rank-chip ${rankBadgeClass(rank)}">${rank}</span>
+      <div class="avatar" style="margin:8px auto;width:44px;height:44px;">${initials(s.name)}</div>
+      <div style="font-weight:700;font-size:0.85rem;color:var(--primary);">${escapeHtml(s.name)}</div>
+      <div class="muted" style="font-size:0.75rem;">CGPA ${s.cgpa.toFixed(2)}</div>
+    </div>`;
+  }).join("");
+  filterLeaderboard();
+}
+
+function filterLeaderboard() {
+  const q = $("#lbSearch").value.trim().toLowerCase();
+  const year = $("#lbYear").value;
+  const section = $("#lbSection").value;
+  let list = STUDENTS.filter(s =>
+    (year === "all" || s.year === year) &&
+    (section === "all" || s.section === section) &&
+    (!q || s.name.toLowerCase().includes(q) || s.reg.toLowerCase().includes(q))
+  );
+  list = lbSort === "name"
+    ? list.sort((a, b) => a.name.localeCompare(b.name))
+    : list.sort((a, b) => b.cgpa - a.cgpa);
+  list = list.slice(0, 10);
+
+  $("#lbBody").innerHTML = list.map((s, i) => {
+    const rank = i + 1;
+    const indicator = s.cgpa >= 9 ? '<span class="badge success">Excellent</span>'
+                    : s.cgpa >= 8 ? '<span class="badge">Good</span>'
+                    : '<span class="badge warning">Improving</span>';
+    return `<tr>
+      <td><span class="rank-chip ${rankBadgeClass(rank)}">${rank}</span></td>
+      <td><span class="avatar">${initials(s.name)}</span>${escapeHtml(s.name)}</td>
+      <td>${s.year} Year</td>
+      <td>Section ${s.section}</td>
+      <td class="num"><strong>${s.cgpa.toFixed(2)}</strong></td>
+      <td>${indicator}</td>
+    </tr>`;
+  }).join("");
+  $("#lbEmpty").style.display = list.length ? "none" : "block";
+}
+
+["lbSearch", "lbYear", "lbSection"].forEach(id => $("#" + id).addEventListener("input", filterLeaderboard));
+$("#lbChips").addEventListener("click", e => {
+  const btn = e.target.closest(".chip");
+  if (!btn) return;
+  lbSort = btn.dataset.sort;
+  $$("#lbChips .chip").forEach(c => c.classList.toggle("active", c === btn));
+  filterLeaderboard();
+});
+
+// ---------- Section Comparison ----------
+function renderComparison(year) {
+  $$("#yearChips .chip").forEach(c => c.classList.toggle("active", c.dataset.year === year));
+  const pool = STUDENTS.filter(s => year === "all" || s.year === year);
+  const secA = pool.filter(s => s.section === "A");
+  const secB = pool.filter(s => s.section === "B");
+  const stat = (label, list) => {
+    const top = [...list].sort((a, b) => b.cgpa - a.cgpa)[0];
+    return `<div class="card">
+      <div class="section-title" style="font-size:1.05rem;">${label}</div>
+      <div class="kpi" style="margin-top:8px;"><span class="meta">Average CGPA</span><span class="value">${avgCgpa(list).toFixed(2)}</span><span class="meta">${list.length} students</span></div>
+      <div class="muted" style="font-size:0.85rem;margin-top:8px;">Topper: ${top ? escapeHtml(top.name) + " (" + top.cgpa.toFixed(2) + ")" : "No data"}</div>
+    </div>`;
+  };
+  $("#sectionStats").innerHTML = stat("Section A Statistics", secA) + stat("Section B Statistics", secB);
+
+  const values = [avgCgpa(secA), avgCgpa(secB)];
+  renderBarChart($("#sectionBars"), [
+    { label: "Section A", value: Number(values[0].toFixed(2)), display: values[0].toFixed(2), color: "#2563EB" },
+    { label: "Section B", value: Number(values[1].toFixed(2)), display: values[1].toFixed(2), color: "#60A5FA" }
+  ], 10);
+
+  const topper = list => list.length ? [...list].sort((a, b) => b.cgpa - a.cgpa)[0] : null;
+  const tA = topper(secA), tB = topper(secB);
+  const row = (sec, t) => t
+    ? `<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);">
+         <span class="avatar">${initials(t.name)}</span>
+         <div style="flex:1;"><div style="font-weight:600;">${escapeHtml(t.name)}</div><div class="muted" style="font-size:0.8rem;">Section ${sec} &middot; ${t.year} Year</div></div>
+         <strong>${t.cgpa.toFixed(2)}</strong></div>`
+    : `<div class="empty-state">No students for Section ${sec}.</div>`;
+  $("#topperDetails").innerHTML = row("A", tA) + row("B", tB);
+}
+
+$("#yearChips").addEventListener("click", e => {
+  const btn = e.target.closest(".chip");
+  if (btn) renderComparison(btn.dataset.year);
+});
+
+// ---------- Department Analytics ----------
+function renderAnalytics() {
+  renderBarChart($("#yearBars"), [
+    { label: "I Year", value: 7.9, display: "7.90" },
+    { label: "II Year", value: 8.2, display: "8.20" },
+    { label: "III Year", value: 8.5, display: "8.50" }
+  ], 10);
+  renderLineChart($("#trendChart"), [7.8, 7.95, 8.05, 8.2, 8.35, 8.5], ["S1", "S2", "S3", "S4", "S5", "S6"], 7, 9);
+  $("#semPerf").innerHTML = [
+    ["Semester 1", 91], ["Semester 2", 93], ["Semester 3", 92], ["Semester 4", 94], ["Semester 5", 95]
+  ].map(([l, v]) => `
+    <div style="margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;font-size:0.9rem;margin-bottom:4px;"><span>${l}</span><strong>${v}%</strong></div>
+      <div class="progress"><span style="width:${v}%;"></span></div>
+    </div>`).join("");
+  const secA = avgCgpa(STUDENTS.filter(s => s.section === "A"));
+  const secB = avgCgpa(STUDENTS.filter(s => s.section === "B"));
+  renderBarChart($("#analyticsSectionBars"), [
+    { label: "Section A", value: Number(secA.toFixed(2)), display: secA.toFixed(2), color: "#2563EB" },
+    { label: "Section B", value: Number(secB.toFixed(2)), display: secB.toFixed(2), color: "#60A5FA" }
+  ], 10);
+}
+
+// ---------- Admin ----------
+let adminStudents = STUDENTS.map(s => ({ ...s }));
+let editingId = null;
+
+function renderAdmin() {
+  $("#adminTotal").textContent = adminStudents.length;
+  const q = $("#adminSearch").value.trim().toLowerCase();
+  const list = adminStudents.filter(s => !q || s.name.toLowerCase().includes(q) || s.reg.toLowerCase().includes(q));
+  $("#adminStudentBody").innerHTML = list.map(s => `
+    <tr>
+      <td><span class="avatar">${initials(s.name)}</span>${escapeHtml(s.name)}</td>
+      <td>${escapeHtml(s.reg)}</td>
+      <td>${s.year}</td>
+      <td>${s.section}</td>
+      <td class="num">${s.cgpa.toFixed(2)}</td>
+      <td>
+        <button class="btn btn-outline btn-sm" data-edit="${s.id}">Edit</button>
+        <button class="btn btn-danger btn-sm" data-delete="${s.id}">Delete</button>
+      </td>
+    </tr>`).join("") || `<tr><td colspan="6" class="empty-state">No students found.</td></tr>`;
+}
+
+$("#adminSearch").addEventListener("input", renderAdmin);
+
+$("#adminStudentBody").addEventListener("click", e => {
+  const edit = e.target.closest("[data-edit]");
+  const del = e.target.closest("[data-delete]");
+  if (edit) openStudentModal(Number(edit.dataset.edit));
+  if (del) {
+    const id = Number(del.dataset.delete);
+    if (confirm("Delete this student record? This only affects the demo list.")) {
+      adminStudents = adminStudents.filter(s => s.id !== id);
+      renderAdmin();
+    }
+  }
+});
+
+$("#addStudentBtn").addEventListener("click", () => openStudentModal(null));
+
+function openStudentModal(id) {
+  editingId = id;
+  const s = id ? adminStudents.find(x => x.id === id) : null;
+  $("#modalTitle").textContent = s ? "Edit Student" : "Add Student";
+  $("#stId").value = s ? s.id : "";
+  $("#stName").value = s ? s.name : "";
+  $("#stReg").value = s ? s.reg : "";
+  $("#stYear").value = s ? s.year : "I";
+  $("#stSection").value = s ? s.section : "A";
+  $("#stCgpa").value = s ? s.cgpa : "";
+  ["stNameErr", "stRegErr", "stCgpaErr"].forEach(i => $("#" + i).textContent = "");
+  $("#studentModal").classList.add("open");
+}
+function closeStudentModal() { $("#studentModal").classList.remove("open"); }
+$("#modalCancel").addEventListener("click", closeStudentModal);
+$("#studentModal").addEventListener("click", e => { if (e.target.id === "studentModal") closeStudentModal(); });
+
+$("#studentForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = $("#stName").value.trim();
+  const reg = $("#stReg").value.trim().toUpperCase();
+  const cgpa = parseFloat($("#stCgpa").value);
+  let ok = true;
+  $("#stNameErr").textContent = name ? "" : "Name is required.";
+  $("#stRegErr").textContent = reg ? "" : "Register number is required.";
+  $("#stCgpaErr").textContent = (!isNaN(cgpa) && cgpa >= 0 && cgpa <= 10) ? "" : "Enter a CGPA between 0 and 10.";
+  if (!name || !reg || isNaN(cgpa) || cgpa < 0 || cgpa > 10) ok = false;
+  if (!ok) return;
+
+  const record = { name, reg, year: $("#stYear").value, section: $("#stSection").value, cgpa };
+  if (editingId) {
+    adminStudents = adminStudents.map(s => s.id === editingId ? { ...s, ...record } : s);
+  } else {
+    adminStudents.push({ id: Date.now(), ...record });
+  }
+  closeStudentModal();
+  renderAdmin();
+});
+
+$("#adminTabs").addEventListener("click", e => {
+  const btn = e.target.closest("button[data-tab]");
+  if (!btn) return;
+  $$("#adminTabs button").forEach(b => b.classList.toggle("active", b === btn));
+  $$(".admin-panel").forEach(p => p.classList.toggle("active", p.id === "tab-" + btn.dataset.tab));
+});
+
+// CSV preview only (nothing is uploaded or saved)
+$("#csvFile").addEventListener("change", e => {
+  const file = e.target.files[0];
+  const alertBox = $("#uploadAlert");
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const rows = String(reader.result).trim().split(/\r?\n/).map(r => r.split(","));
+    if (rows.length < 2) {
+      alertBox.className = "alert error show";
+      alertBox.textContent = "The file needs a header row and at least one data row.";
+      return;
+    }
+    alertBox.className = "alert info show";
+    alertBox.textContent = `Preview of ${rows.length - 1} row(s). Nothing has been saved.`;
+    $("#uploadHead").innerHTML = "<tr>" + rows[0].map(h => `<th>${escapeHtml(h.trim())}</th>`).join("") + "</tr>";
+    $("#uploadBody").innerHTML = rows.slice(1, 21).map(r => "<tr>" + r.map(c => `<td>${escapeHtml(c.trim())}</td>`).join("") + "</tr>").join("");
+    $("#uploadPreview").style.display = "block";
+  };
+  reader.readAsText(file);
+});
+
+// ---------- Feedback (Google Sheets via Apps Script) ----------
+// Replace with your deployed Apps Script Web App URL if it changes.
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby-Bkb0762F8wTBeat9PTwicHTWnZDsI8NyAiO08-9KtfMWEyZfC_k06Ym7WV_GPa3o/exec";
+
+function showFbAlert(type, msg) {
+  const box = $("#fbAlert");
+  box.className = "alert show " + type;
+  box.textContent = msg;
+}
+function showSuccess() {
+  showFbAlert("success", "Thank you! Your feedback has been submitted.");
+  $("#feedbackForm").reset();
+  $("#fbSubmit").disabled = false;
+  $("#fbSubmit").textContent = "Submit Feedback";
+}
+function showError() {
+  showFbAlert("error", "Something went wrong. Please check your connection and try again.");
+  $("#fbSubmit").disabled = false;
+  $("#fbSubmit").textContent = "Submit Feedback";
+}
+
+$("#feedbackForm").addEventListener("submit", e => {
+  e.preventDefault();
+  ["fbCategoryErr", "fbSubjectErr", "fbMessageErr"].forEach(id => $("#" + id).textContent = "");
+  $("#fbAlert").className = "alert";
+
+  const feedback_category = $("#fbCategory").value;
+  const subject = $("#fbSubject").value.trim();
+  const message = $("#fbMessage").value.trim();
+  let ok = true;
+  if (!feedback_category) { $("#fbCategoryErr").textContent = "Please choose a category."; ok = false; }
+  if (!subject) { $("#fbSubjectErr").textContent = "Please enter a subject."; ok = false; }
+  if (!message) { $("#fbMessageErr").textContent = "Please enter your message."; ok = false; }
+  if (!ok) return;
+
+  const url = SCRIPT_URL + "?" + new URLSearchParams({ feedback_category, subject, message });
+  $("#fbSubmit").disabled = true;
+  $("#fbSubmit").textContent = "Submitting...";
+
+  fetch(url, { method: "GET", mode: "no-cors" })
+    .then(() => showSuccess())
+    .catch(() => showError());
+});
+
+// ---------- Init ----------
+renderHome();
+const initialPage = location.hash.replace("#", "");
+showPage(PAGES.includes(initialPage) ? initialPage : "home");
+</script>
+</body>
+</html>
